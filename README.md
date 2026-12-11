@@ -1,2 +1,56 @@
-# skovos-watcher-releases
-Public binary downloads for Skovos Watcher
+# Skovos live session Watcher
+
+Follow a local Claude Code session or Codex rollout. The Watcher reads transcript events and displays observed tool calls, results, and policy flags. Local observation works without a Skovos API key.
+
+## Install the CLI with live Watcher
+
+With Node.js 18 or newer, install the exact CLI package attached to this release.
+
+```sh
+npm install -g https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-2.8.1.tgz
+skovos watch
+```
+
+The default command follows the most recently active local Claude Code session. To choose a session, use its file path.
+
+```sh
+skovos watch /path/to/claude-session.jsonl
+skovos watch --no-claude --codex /path/to/codex-rollout.jsonl
+```
+
+In CLI 2.8.1, `skovos watch --demo` runs the scripted demo. The earlier CLI 2.8.0 runs the demo whenever you invoke `skovos watch`.
+
+## Install just the Watcher
+
+On macOS or Linux with Homebrew, use the Skovos tap.
+
+```sh
+brew install haverAI/skovos/skovos-watcher
+skovos-watcher
+```
+
+On Windows with Scoop, add the bucket once and install the standalone command.
+
+```powershell
+scoop bucket add skovos https://github.com/haverAI/skovos-cli
+scoop install skovos/skovos-watcher
+skovos-watcher
+```
+
+## Download just the Watcher
+
+Pick the archive for your OS and CPU. Extract it and open a terminal in the extracted directory.
+
+| Platform | x64 | ARM64 |
+| --- | --- | --- |
+| macOS | [Intel](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-macos-x64.tar.gz) | [Apple Silicon](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-macos-arm64.tar.gz) |
+| Windows | [Intel and AMD](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-windows-x64.zip) | [Arm](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-windows-arm64.zip) |
+| Linux | [Intel and AMD](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-linux-x64.tar.gz) | [Arm](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-linux-arm64.tar.gz) |
+
+Run `./skovos-watcher` on macOS or Linux, or `.\skovos-watcher.exe` on Windows. The standalone executable accepts the same session paths, `--no-claude`, `--codex`, `--summary` and `--dump` options as the live CLI. Press `q` to quit.
+
+The watcher observes tool activity and shows what local policy would decide. It can also read the local desktop sensor feed if one is present, and accepts input for a local IT agent. Add `--no-agent --no-desktop` for transcript-only viewing.
+
+These preview builds lack publisher signatures and Apple notarization. [SHA256SUMS](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/SHA256SUMS) lists hashes for the six archives and the combined CLI package.
+
+[See the native platform tests](https://github.com/haverAI/skovos-watcher-releases/actions/runs/48893397370). Each test appends an event after startup to disposable Claude Code and Codex transcripts and checks the resulting tool count.
