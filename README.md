@@ -47,7 +47,7 @@ Pick the archive for your OS and CPU. Extract it and open a terminal in the extr
 | Windows | [Intel and AMD](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-windows-x64.zip) | [Arm](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-windows-arm64.zip) |
 | Linux | [Intel and AMD](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-linux-x64.tar.gz) | [Arm](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-watcher-linux-arm64.tar.gz) |
 
-Run `./skovos-watcher` on macOS or Linux, or `.\skovos-watcher.exe` on Windows. The standalone executable accepts the same session paths, `--no-claude`, `--codex`, `--summary` and `--dump` options as the live CLI. Press `q` to quit.
+Run `./skovos-watcher` on macOS or Linux, or `.\skovos-watcher.exe` on Windows. The standalone executable accepts the same session paths, `--no-claude`, `--codex`, `--summary` and `--dump` options as the live CLI. Press `Ctrl+C` to quit. With the agent prompt enabled, you can also enter `/quit`.
 
 The watcher observes tool activity and shows what local policy would decide. It can also read the local desktop sensor feed if one is present, and accepts input for a local IT agent. Add `--no-agent --no-desktop` for transcript-only viewing.
 
