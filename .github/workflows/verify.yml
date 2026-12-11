@@ -13,7 +13,25 @@ on:
 permissions:
   contents: read
 jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    # GitHub requires push permission to read unpublished release assets.
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the draft without executing any of its files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate
+          path: candidate/*
+          retention-days: 1
+          compression-level: 0
   live:
+    needs: fetch
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -33,15 +51,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24.24.0
-      - name: Fetch the candidate
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release }}
-          TARGET: ${{ matrix.target }}
-        run: |
-          gh release download "$TAG" -p SHA256SUMS -p "skovos-watcher-$TARGET.*" -p 'skovos-*.tgz'
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: candidate
       - name: Verify both the standalone and npm installs
-        run: python check_release.py ${{ matrix.target }}
+        working-directory: candidate
+        run: python ../check_release.py ${{ matrix.target }}
         env:
           CHECKSUMS: ${{ inputs.checksums }}
