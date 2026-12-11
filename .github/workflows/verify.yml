@@ -1,0 +1,47 @@
+name: Verify live sessions
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        type: string
+        description: Watcher release tag
+        required: true
+      checksums:
+        type: string
+        description: Expected SHA-256 of SHA256SUMS
+        required: true
+permissions:
+  contents: read
+jobs:
+  live:
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: macos-x64, runner: macos-15-intel }
+          - { target: macos-arm64, runner: macos-26 }
+          - { target: linux-x64, runner: ubuntu-24.04 }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm }
+          - { target: windows-x64, runner: windows-2025 }
+          - { target: windows-arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - name: Fetch the candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          gh release download "$TAG" -p SHA256SUMS -p "skovos-watcher-$TARGET.*" -p 'skovos-*.tgz'
+      - name: Verify both the standalone and npm installs
+        run: python check_release.py ${{ matrix.target }}
+        env:
+          CHECKSUMS: ${{ inputs.checksums }}
