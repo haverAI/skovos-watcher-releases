@@ -4,12 +4,14 @@ Follow a local Claude Code session or Codex rollout. The Watcher reads transcrip
 
 ## Install the CLI with live Watcher
 
-With Node.js 18 or newer, install the exact CLI package attached to this release.
+With Node.js 18 or newer, install or update [Skovos from npm](https://www.npmjs.com/package/skovos).
 
 ```sh
-npm install -g https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-2.8.1.tgz
+npm install -g skovos
 skovos watch
 ```
+
+For the exact package tested with this preview, [download the CLI 2.8.1 tarball](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/skovos-2.8.1.tgz) and run `npm install -g ./skovos-2.8.1.tgz`.
 
 The default command follows the most recently active local Claude Code session. To choose a session, use its file path.
 
@@ -53,4 +55,4 @@ The watcher observes tool activity and shows what local policy would decide. It 
 
 These preview builds lack publisher signatures and Apple notarization. [SHA256SUMS](https://github.com/haverAI/skovos-watcher-releases/releases/download/v0.1.0-preview.2/SHA256SUMS) lists hashes for the six archives and the combined CLI package.
 
-[See the native platform tests](https://github.com/haverAI/skovos-watcher-releases/actions/runs/48893397370). Each test appends an event after startup to disposable Claude Code and Codex transcripts and checks the resulting tool count.
+The [release archive tests](https://github.com/haverAI/skovos-watcher-releases/actions/runs/48893397370) and [npm install tests](https://github.com/haverAI/skovos-watcher-releases/actions/runs/48895734483) use disposable Claude Code and Codex transcripts. Each test appends an event after startup and checks that the Watcher counts the new tool call.
