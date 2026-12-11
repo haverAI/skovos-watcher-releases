@@ -1,0 +1,45 @@
+name: Test the public npm install
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Expected version of skovos from npm latest
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  npm:
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-26, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - name: Install by name from npm with an empty cache
+        run: npm install -g skovos
+        env:
+          npm_config_prefix: ${{ runner.temp }}/skovos-global
+          npm_config_cache: ${{ runner.temp }}/skovos-cache
+          npm_config_registry: https://registry.npmjs.org/
+      - name: Verify the installed version and follow new Claude Code and Codex events
+        shell: python
+        env:
+          EXPECTED: ${{ inputs.version }}
+        run: |
+          import os, pathlib, subprocess, sys
+          sys.path.insert(0, os.getcwd())
+          from test_live import verify
+          prefix = pathlib.Path(os.environ["RUNNER_TEMP"]) / "skovos-global"
+          cli = str(prefix / ("skovos.cmd" if os.name == "nt" else "bin/skovos"))
+          version = subprocess.check_output([cli, "--version"], text=True, timeout=15).strip()
+          print(version)
+          assert version.split()[0] == os.environ["EXPECTED"], version
+          verify([cli, "watch"])
